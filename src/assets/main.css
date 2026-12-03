@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/* =========================================
+   COLOR TOKENS - NEUTRAL PALETTE
+   ========================================= */
+:root {
+  --neutral-01: #fefefe;
+  --neutral-02: #f3f5f7;
+  --neutral-03: #e8ecef;
+  --neutral-04: #6c7275;
+  --neutral-05: #343839;
+  --neutral-06: #232627;
+  --neutral-07: #141718;
+
+  /* Typography */
+  --font-family-primary: 'Agar', 'Inter', 'Poppins', sans-serif;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --font-size-hero: 96px;
+  --line-height-hero: 96px;
+
+  --font-size-heading-1: 80px;
+  --line-height-heading-1: 84px;
+  --font-size-heading-2: 72px;
+  --line-height-heading-2: 76px;
+  --font-size-heading-3: 54px;
+  --line-height-heading-3: 58px;
+  --font-size-heading-4: 40px;
+  --line-height-heading-4: 44px;
+  --font-size-heading-5: 34px;
+  --line-height-heading-5: 38px;
+  --font-size-heading-6: 28px;
+  --line-height-heading-6: 34px;
+  --font-size-heading-7: 20px;
+  --line-height-heading-7: 28px;
+
+  --font-size-body-1: 26px;
+  --line-height-body-1: 1.5;
+  --font-size-body-2: 22px;
+  --line-height-body-2: 1.5;
+  --font-size-body-3: 20px;
+  --line-height-body-3: 1.5;
+  --font-size-body-4: 18px;
+  --line-height-body-4: 1.5;
+  --font-size-body-5: 16px;
+  --line-height-body-5: 1.5;
+  --font-size-body-6: 14px;
+  --line-height-body-6: 1.5;
+  --font-size-body-7: 12px;
+  --line-height-body-7: 1.5;
+}
+
+@theme inline {
+  --color-neutral-01: var(--neutral-01);
+  --color-neutral-02: var(--neutral-02);
+  --color-neutral-03: var(--neutral-03);
+  --color-neutral-04: var(--neutral-04);
+  --color-neutral-05: var(--neutral-05);
+  --color-neutral-06: var(--neutral-06);
+  --color-neutral-07: var(--neutral-07);
+
+  --font-primary: var(--font-family-primary);
+
+  --text-hero: var(--font-size-hero);
+  --text-hero--line-height: var(--line-height-hero);
+  --text-heading-1: var(--font-size-heading-1);
+  --text-heading-1--line-height: var(--line-height-heading-1);
+  --text-heading-2: var(--font-size-heading-2);
+  --text-heading-2--line-height: var(--line-height-heading-2);
+  --text-heading-3: var(--font-size-heading-3);
+  --text-heading-3--line-height: var(--line-height-heading-3);
+  --text-heading-4: var(--font-size-heading-4);
+  --text-heading-4--line-height: var(--line-height-heading-4);
+  --text-heading-5: var(--font-size-heading-5);
+  --text-heading-5--line-height: var(--line-height-heading-5);
+  --text-heading-6: var(--font-size-heading-6);
+  --text-heading-6--line-height: var(--line-height-heading-6);
+  --text-heading-7: var(--font-size-heading-7);
+  --text-heading-7--line-height: var(--line-height-heading-7);
+
+  --text-body-1: var(--font-size-body-1);
+  --text-body-1--line-height: var(--line-height-body-1);
+  --text-body-2: var(--font-size-body-2);
+  --text-body-2--line-height: var(--line-height-body-2);
+  --text-body-3: var(--font-size-body-3);
+  --text-body-3--line-height: var(--line-height-body-3);
+  --text-body-4: var(--font-size-body-4);
+  --text-body-4--line-height: var(--line-height-body-4);
+  --text-body-5: var(--font-size-body-5);
+  --text-body-5--line-height: var(--line-height-body-5);
+  --text-body-6: var(--font-size-body-6);
+  --text-body-6--line-height: var(--line-height-body-6);
+  --text-body-7: var(--font-size-body-7);
+  --text-body-7--line-height: var(--line-height-body-7);
+}
+
+@theme {
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
