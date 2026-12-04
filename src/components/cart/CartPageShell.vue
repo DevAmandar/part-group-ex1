@@ -6,7 +6,6 @@ import CartTabs from './CartTabs.vue'
 
 <template>
   <div dir="ltr" class="flex min-h-screen flex-col bg-white font-primary text-neutral-07">
-    <Header />
 
     <main class="flex-1 px-6 pb-20 pt-14 sm:px-10 lg:px-20">
       <h1 class="text-center text-heading-3 font-medium text-neutral-07">Cart</h1>

@@ -1,11 +1,13 @@
 <script setup>
-
 import { ref } from 'vue'
+import { storeToRefs } from 'pinia'
 import searchIcon from '@/assets/icons/search 02.svg'
 import accountIcon from '@/assets/icons/user-circle.svg'
 import cartIcon from '@/assets/icons/Cart Button.svg'
+import { useCartStore } from '@/stores/cart.store'
 
 const isMobileMenuOpen = ref(false)
+const { totalItems } = storeToRefs(useCartStore())
 
 const navigationItems = [
   { label: 'Home', href: '/', isCurrent: false },
@@ -82,9 +84,21 @@ const navigationItems = [
       >
         <img :src="accountIcon" alt="" class="size-6" />
       </button>
-      <button type="button" class="flex h-7 w-[50px] items-center" aria-label="Shopping cart, 2 items">
-        <img :src="cartIcon" alt="" class="h-7 w-[50px]" />
-      </button>
+      <RouterLink
+        to="/cart"
+        class="relative flex h-7 w-[50px] shrink-0 items-center"
+        :aria-label="`Shopping cart, ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`"
+      >
+        <span class="block h-7 w-8 overflow-hidden" aria-hidden="true">
+          <img :src="cartIcon" alt="" class="h-7 w-[50px] max-w-none object-left object-none" />
+        </span>
+        <span
+          class="absolute left-7 top-0 flex size-5 items-center justify-center rounded-full bg-neutral-07 text-[10px] font-semibold leading-none text-white"
+          aria-hidden="true"
+        >
+          {{ totalItems > 99 ? '99+' : totalItems }}
+        </span>
+      </RouterLink>
     </div>
   </header>
 </template>

@@ -6,7 +6,7 @@
 - `isAuthenticated` currently means that an access token exists; it does not validate expiry with the API.
 - `logout()` clears the user and both tokens from the store. A refresh-token service exists, but automatic token refresh is not implemented.
 - The shared Axios instance adds the access token as `Authorization: Bearer ...` when present.
-- Shop and product-detail routes require authentication. Sign-in and sign-up are guest-only.
+- Shop, product-detail, and cart routes (`/cart`, `/cart/checkout`, `/cart/order-completed`) require authentication. Sign-in and sign-up are guest-only.
 - The project intentionally keeps token persistence in localStorage; switching to an HttpOnly-cookie session is out of scope.
 - The route/layout/access matrix is documented in `app-shell.md`.
 
@@ -38,19 +38,21 @@
 
 ## Inputs
 
-| File                   | TL;DR                                                                     |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `src/stores/auth.js`   | Pinia auth state, token persistence, login/logout, and `isAuthenticated`. |
-| `src/services/api.js`  | Login/current-user requests and Bearer-token request interceptor.         |
-| `src/router/index.js`  | `requiresAuth` / `guestOnly` metadata and global guard.                   |
-| `src/views/SignIn.vue` | Login flow, store update, and safe post-login redirect.                   |
-| `src/views/SignUp.vue` | Guest-only registration route and navigation back to sign-in.             |
-| `src/main.js`          | Installs persisted-state plugin, Pinia, then router.                      |
+| File                       | TL;DR                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `src/stores/auth.js`       | Pinia auth state, token persistence, login/logout, and `isAuthenticated`.     |
+| `src/services/api.js`      | Login/current-user requests and Bearer-token request interceptor.             |
+| `src/router/index.js`      | `requiresAuth` / `guestOnly` metadata and global guard.                       |
+| `src/router/cart/index.js` | Cart route definitions, `DefaultLayout` nesting, and `requiresAuth` metadata. |
+| `src/views/SignIn.vue`     | Login flow, store update, and safe post-login redirect.                       |
+| `src/views/SignUp.vue`     | Guest-only registration route and navigation back to sign-in.                 |
+| `src/main.js`              | Installs persisted-state plugin, Pinia, then router.                          |
 
 ## Acceptance Criteria
 
 - A guest visiting `/shop` is redirected to `/signin` with the original path in `redirect`.
 - A guest visiting `/products/1` is redirected to sign-in and, after successful login, returns to `/products/1`.
+- A guest visiting `/cart` is redirected to sign-in with `redirect=/cart` and, after successful login, returns to `/cart`.
 - Successful login without a valid internal redirect navigates to `/shop`.
 - A redirect value such as `//example.com` is rejected and navigates to `/shop`.
 - An authenticated user visiting `/signin` or `/signup` is redirected to `/shop`.
