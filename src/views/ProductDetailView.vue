@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { Star, ChevronDown, Heart, Minus, Plus, ShoppingCart } from 'lucide-vue-next'
 
 import api from '@/services/api'
+import { useCartStore } from '@/stores/cart.store'
 import ProductGallery from '@/components/product/ProductGallery.vue'
 import ProductCountdown from '@/components/product/ProductCountdown.vue'
 import ProductTabs from '@/components/product/ProductTabs.vue'
@@ -11,6 +12,7 @@ import ProductTabs from '@/components/product/ProductTabs.vue'
 const DISCOUNT_DURATION_MS = ((2 * 24 + 12) * 60 * 60 + 45 * 60 + 5) * 1000
 
 const route = useRoute()
+const cartStore = useCartStore()
 const product = ref(null)
 const isLoading = ref(true)
 const error = ref('')
@@ -74,6 +76,13 @@ const selectedColor = ref(colorOptions[0].name)
 
 const quantity = ref(1)
 
+const cartQuantity = computed(() => {
+  if (!product.value) return 0
+  return cartStore.items
+    .filter((item) => item.id === product.value.id)
+    .reduce((sum, item) => sum + item.quantity, 0)
+})
+
 const decreaseQuantity = () => {
   if (quantity.value > 1) quantity.value--
 }
@@ -83,7 +92,10 @@ const increaseQuantity = () => {
   if (quantity.value < product.value.stock) quantity.value++
 }
 
-const addToCart = () => {}
+const addToCart = () => {
+  if (!product.value) return
+  cartStore.addItem(product.value, quantity.value, selectedColor.value)
+}
 
 const toggleWishlist = () => {}
 
@@ -208,7 +220,8 @@ const specs = computed(() => {
 
         <button class="add-to-cart" @click="addToCart">
           <ShoppingCart class="w-5 h-5" />
-          <span>Add to Cart</span>
+          <span v-if="cartQuantity > 0">In cart: {{ cartQuantity }}</span>
+          <span v-else>Add to Cart</span>
         </button>
 
         <hr class="divider" />
