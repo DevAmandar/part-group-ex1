@@ -5,8 +5,6 @@ import { Star, ChevronDown, Heart, Minus, Plus, ShoppingCart } from 'lucide-vue-
 
 import api from '@/services/api'
 import { useCartStore } from '@/stores/cart.store'
-import Header from '@/components/Header.vue'
-import Footer from '@/components/Footer.vue'
 import ProductGallery from '@/components/product/ProductGallery.vue'
 import ProductCountdown from '@/components/product/ProductCountdown.vue'
 import ProductTabs from '@/components/product/ProductTabs.vue'
@@ -121,8 +119,6 @@ const specs = computed(() => {
 
 <template>
   <div dir="ltr" class="flex min-h-screen flex-col bg-white font-primary text-neutral-07">
-    <Header />
-
     <main class="flex-1 px-6 py-10 sm:px-10 lg:px-20">
       <div class="product-detail">
         <nav v-if="product" class="breadcrumb">
@@ -244,8 +240,6 @@ const specs = computed(() => {
         <ProductTabs v-if="product" :product="product" />
       </div>
     </main>
-
-    <Footer />
   </div>
 </template>
 
