@@ -72,8 +72,7 @@
 - `src/views/HomeView.vue` — جدید (صفحه اصلی ساده).
 - `src/App.vue` — به‌روزرسانی با Header / Footer / RouterView.
 - `src/main.js` — import صحیح `piniaPluginPersistedstate`.
-- `CONTRACT.md` — این فایل (در روت پروژه).
-- `docs/contracts/product-detail.md` — حذف شد.
+- `docs/contracts/product-detail.md` — این فایل.
 
 ## ۷. Anti-Patterns — اشتباهات رایج این feature
 
