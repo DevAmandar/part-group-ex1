@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+
 import api from '@/services/api'
 import shopHeroImage from '@/assets/Paste Image.png'
 
@@ -472,58 +474,59 @@ const productGridClass = computed(() => {
         </div>
         <!-- Product card: API thumbnail, discount, rating/reviews, and computed sale price. -->
         <div v-else-if="visibleProducts.length" class="mt-8 grid" :class="productGridClass">
-          <article
-            v-for="product in visibleProducts"
-            :key="product.id"
-            class="min-w-0"
-            :class="selectedLayout === 'list' ? 'flex items-start gap-3 sm:gap-5' : ''"
-          >
-            <div
-              class="relative min-h-48 overflow-hidden rounded-lg bg-neutral-02 sm:min-h-72"
-              :class="selectedLayout === 'list' ? 'min-h-32 w-28 shrink-0 sm:w-40' : ''"
+          <article v-for="product in visibleProducts" :key="product.id" class="min-w-0">
+            <!-- Keep the complete card as one semantic link to its product route. -->
+            <RouterLink
+              :to="{ name: 'product-detail', params: { id: product.id } }"
+              class="block min-w-0 text-inherit no-underline"
+              :class="selectedLayout === 'list' ? 'flex items-start gap-3 sm:gap-5' : ''"
             >
-              <img
-                :src="product.thumbnail"
-                :alt="product.title"
-                class="size-full min-h-48 object-cover sm:min-h-72"
-                :class="selectedLayout === 'list' ? 'min-h-32' : ''"
-                loading="lazy"
-              />
-              <span
-                v-if="product.discountPercentage"
-                class="absolute left-2 top-2 rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-neutral-07 sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs"
-              >
-                -{{ Math.round(product.discountPercentage) }}%
-              </span>
-            </div>
-            <div class="mt-3 min-w-0" :class="selectedLayout === 'list' ? 'mt-0' : ''">
-              <h2 class="line-clamp-2 text-sm font-medium text-neutral-07 sm:line-clamp-1 sm:text-base">
-                {{ product.title }}
-              </h2>
-
               <div
-                class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1"
-                :aria-label="`${product.rating} out of 5 stars`"
+                class="relative min-h-48 overflow-hidden rounded-lg bg-neutral-02 sm:min-h-72"
+                :class="selectedLayout === 'list' ? 'min-h-32 w-28 shrink-0 sm:w-40' : ''"
               >
-                <span class="flex items-center gap-0.5" aria-hidden="true">
-                  <svg
-                    v-for="star in 5"
-                    :key="star"
-                    class="size-3 sm:size-3.5"
-                    viewBox="0 0 16 16"
-                    :class="star <= Math.round(product.rating) ? 'text-neutral-05' : 'text-neutral-03'"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M8 1.2 10.1 5.45l4.69.68-3.4 3.31.8 4.67L8 11.9l-4.19 2.21.8-4.67-3.4-3.31 4.69-.68L8 1.2Z"
-                    />
-                  </svg>
-                </span>
-                <span class="text-xs text-neutral-04">{{ product.rating.toFixed(1) }}</span>
-                <span v-if="product.reviews?.length" class="text-xs text-neutral-04">
-                  ({{ product.reviews.length }} reviews)
+                <img
+                  :src="product.thumbnail"
+                  :alt="product.title"
+                  class="size-full min-h-48 object-cover sm:min-h-72"
+                  :class="selectedLayout === 'list' ? 'min-h-32' : ''"
+                  loading="lazy"
+                />
+                <span
+                  v-if="product.discountPercentage"
+                  class="absolute left-2 top-2 rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-neutral-07 sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs"
+                >
+                  -{{ Math.round(product.discountPercentage) }}%
                 </span>
               </div>
+              <div class="mt-3 min-w-0" :class="selectedLayout === 'list' ? 'mt-0' : ''">
+              <h2 class="line-clamp-2 text-sm font-medium text-neutral-07 sm:line-clamp-1 sm:text-base">
+                  {{ product.title }}
+                </h2>
+
+                <div
+                  class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1"
+                  :aria-label="`${product.rating} out of 5 stars`"
+                >
+                  <span class="flex items-center gap-0.5" aria-hidden="true">
+                    <svg
+                      v-for="star in 5"
+                      :key="star"
+                      class="size-3 sm:size-3.5"
+                      viewBox="0 0 16 16"
+                      :class="star <= Math.round(product.rating) ? 'text-neutral-05' : 'text-neutral-03'"
+                      fill="currentColor"
+                    >
+                      <path
+                        d="M8 1.2 10.1 5.45l4.69.68-3.4 3.31.8 4.67L8 11.9l-4.19 2.21.8-4.67-3.4-3.31 4.69-.68L8 1.2Z"
+                      />
+                    </svg>
+                  </span>
+                  <span class="text-xs text-neutral-04">{{ product.rating.toFixed(1) }}</span>
+                  <span v-if="product.reviews?.length" class="text-xs text-neutral-04">
+                    ({{ product.reviews.length }} reviews)
+                  </span>
+                </div>
 
               <div class="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span class="font-semibold text-neutral-07">
@@ -536,7 +539,8 @@ const productGridClass = computed(() => {
                   {{ formatPrice(product.price) }}
                 </del>
               </div>
-            </div>
+              </div>
+            </RouterLink>
           </article>
         </div>
         <div
