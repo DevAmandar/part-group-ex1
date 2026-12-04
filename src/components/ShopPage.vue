@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import api from '@/services/api'
 import shopHeroImage from '@/assets/Paste Image.png'
 
+const PRODUCTS_PER_PAGE = 9
+
 const priceRanges = [
   'All Price',
   '$0.00 - 99.99',
@@ -15,11 +17,15 @@ const priceRanges = [
 // Product records come from DummyJSON; the API's `price`, `discountPercentage`,
 // `rating`, `reviews`, `thumbnail`, and `images` fields power the product cards.
 const products = ref([])
+const totalProducts = ref(0)
 const isLoading = ref(false)
+const isLoadingMore = ref(false)
 const loadError = ref('')
+const loadMoreError = ref('')
 const selectedCategory = ref('All Categories')
 const selectedPrice = ref('All Price')
 const selectedLayout = ref('grid-3')
+const canLoadMore = computed(() => products.value.length < totalProducts.value)
 
 const categories = computed(() => [
   'All Categories',
@@ -61,18 +67,40 @@ function formatPrice(value) {
   }).format(value)
 }
 
-async function loadProducts() {
-  isLoading.value = true
-  loadError.value = ''
+async function loadProducts(append = false) {
+  if (isLoading.value || isLoadingMore.value || (append && !canLoadMore.value)) return
+
+  if (append) {
+    isLoadingMore.value = true
+    loadMoreError.value = ''
+  } else {
+    isLoading.value = true
+    loadError.value = ''
+  }
 
   try {
-    const { data } = await api.get('/products')
-    products.value = data.products
+    const { data } = await api.get('/products', {
+      params: {
+        limit: PRODUCTS_PER_PAGE,
+        skip: products.value.length,
+      },
+    })
+
+    products.value = append ? [...products.value, ...data.products] : data.products
+    totalProducts.value = data.total
   } catch (error) {
-    loadError.value = 'Products could not be loaded. Please try again.'
+    if (append) {
+      loadMoreError.value = 'More products could not be loaded. Please try again.'
+    } else {
+      loadError.value = 'Products could not be loaded. Please try again.'
+    }
     console.error('Failed to load products:', error)
   } finally {
-    isLoading.value = false
+    if (append) {
+      isLoadingMore.value = false
+    } else {
+      isLoading.value = false
+    }
   }
 }
 
@@ -355,6 +383,20 @@ const productGridClass = computed(() => {
           class="mt-8 rounded-lg bg-neutral-02 px-6 py-12 text-center text-neutral-04"
         >
           No products match the selected filters.
+        </div>
+
+        <div v-if="canLoadMore && !isLoading" class="mt-10 flex flex-col items-center gap-3">
+          <p v-if="loadMoreError" class="text-sm text-red-700" role="alert">
+            {{ loadMoreError }}
+          </p>
+          <button
+            type="button"
+            class="border-2 rounded-3xl border-neutral-07 bg-transparent px-[30px] py-[10px] text-body-6 font-semibold text-neutral-07 transition-colors hover:bg-neutral-07 hover:text-white disabled:cursor-wait disabled:opacity-60"
+            :disabled="isLoadingMore"
+            @click="loadProducts(true)"
+          >
+            {{ isLoadingMore ? 'Loading…' : loadMoreError ? 'Try again' : 'Show more' }}
+          </button>
         </div>
       </section>
     </div>
