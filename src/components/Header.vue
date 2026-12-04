@@ -1,7 +1,10 @@
 <script setup>
+import { ref } from 'vue'
 import searchIcon from '@/assets/icons/search 02.svg'
 import accountIcon from '@/assets/icons/user-circle.svg'
 import cartIcon from '@/assets/icons/Cart Button.svg'
+
+const isMobileMenuOpen = ref(false)
 
 const navigationItems = [
   { label: 'Home', href: '/', isCurrent: false },
@@ -12,13 +15,44 @@ const navigationItems = [
 </script>
 
 <template>
-  <header class="flex w-full items-center justify-between px-6 py-4 sm:px-10 lg:px-20">
-    <a href="/" class="shrink-0 text-xl font-semibold text-black" aria-label="3legant home">
-      3legant.
-    </a>
+  <header class="relative flex w-full items-center justify-between px-6 py-4 sm:px-10 lg:px-20">
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="flex size-6 items-center justify-center md:hidden"
+        :aria-label="isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'"
+        aria-controls="main-navigation"
+        :aria-expanded="isMobileMenuOpen"
+        @click="isMobileMenuOpen = !isMobileMenuOpen"
+      >
+        <svg
+          class="size-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M7 8H17M7 12H17M7 16H17"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
 
-    <nav aria-label="Main navigation">
-      <ul class="flex items-center gap-4 sm:gap-8">
+      <a href="/" class="shrink-0 text-xl font-semibold text-black" aria-label="3legant home">
+        3legant.
+      </a>
+    </div>
+
+    <nav
+      id="main-navigation"
+      aria-label="Main navigation"
+      class="absolute left-0 top-full z-20 w-full border-t border-neutral-03 bg-white px-6 py-4 md:static md:w-auto md:border-0 md:bg-transparent md:p-0"
+      :class="isMobileMenuOpen ? 'block' : 'hidden md:block'"
+    >
+      <ul class="flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-8">
         <li v-for="item in navigationItems" :key="item.label">
           <a
             :href="item.href"
@@ -33,10 +67,18 @@ const navigationItems = [
     </nav>
 
     <div class="flex shrink-0 items-center gap-3 sm:gap-4">
-      <button type="button" class="flex size-6 items-center justify-center" aria-label="Search">
+      <button
+        type="button"
+        class="hidden size-6 items-center justify-center md:flex"
+        aria-label="Search"
+      >
         <img :src="searchIcon" alt="" class="size-6" />
       </button>
-      <button type="button" class="flex size-6 items-center justify-center" aria-label="Account">
+      <button
+        type="button"
+        class="hidden size-6 items-center justify-center md:flex"
+        aria-label="Account"
+      >
         <img :src="accountIcon" alt="" class="size-6" />
       </button>
       <button type="button" class="flex h-7 w-[50px] items-center" aria-label="Shopping cart, 2 items">
