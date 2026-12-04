@@ -9,10 +9,9 @@ const routes = [
     component: HomeView,
   },
   {
-    path: '/product/:id',
+    path: '/products/:id',
     name: 'product-detail',
     component: ProductDetailView,
-    props: true,
   },
 ]
 

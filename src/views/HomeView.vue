@@ -4,7 +4,7 @@
   <div class="home-view">
     <h2 class="home-title">Products</h2>
     <p class="home-description">Browse our collection of quality products</p>
-    <a href="/product/1" class="home-link"> View Product Detail </a>
+    <a href="/products/1" class="home-link"> View Product Detail </a>
   </div>
 </template>
 
