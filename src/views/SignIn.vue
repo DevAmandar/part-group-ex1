@@ -1,5 +1,8 @@
 <template>
-  <div dir="ltr" class="min-h-screen bg-neutral-02 font-primary flex items-center justify-center px-4 py-10">
+  <div
+    dir="ltr"
+    class="min-h-screen bg-neutral-02 font-primary flex items-center justify-center px-4 py-10"
+  >
     <div class="w-full max-w-114 bg-neutral-01 px-8 py-10">
       <h1 class="text-heading-4 font-medium text-neutral-07">Sign In</h1>
       <p class="mt-4 text-body-5 text-neutral-04">
@@ -7,7 +10,7 @@
         <router-link to="/signup" class="text-neutral-07 font-semibold">Sign Up</router-link>
       </p>
 
-      <form @submit="handleSubmit" class="mt-8 space-y-6">
+      <form @submit="onSubmit" class="mt-8 space-y-6">
         <div>
           <label for="username" class="block text-body-6 text-neutral-04 mb-1.5">Username</label>
           <div class="relative">
@@ -18,7 +21,10 @@
               placeholder="Username"
               class="w-full border-b border-neutral-03 bg-transparent pb-3 text-body-5 text-neutral-07 placeholder:text-neutral-04 outline-none focus:border-neutral-07 peer"
             />
-            <ErrorMessage name="username" class="absolute -bottom-5 left-0 text-body-6 text-red-500" />
+            <ErrorMessage
+              name="username"
+              class="absolute -bottom-5 left-0 text-body-6 text-red-500"
+            />
           </div>
         </div>
 
@@ -41,13 +47,20 @@
               <EyeIcon v-if="!showPassword" class="w-5 h-5" />
               <EyeOffIcon v-else class="w-5 h-5" />
             </button>
-            <ErrorMessage name="password" class="absolute -bottom-5 left-0 text-body-6 text-red-500" />
+            <ErrorMessage
+              name="password"
+              class="absolute -bottom-5 left-0 text-body-6 text-red-500"
+            />
           </div>
         </div>
 
         <div class="flex items-center justify-between">
           <label class="flex items-center gap-3 text-body-6 text-neutral-04 cursor-pointer">
-            <Field name="remember" type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-neutral-07" />
+            <Field
+              name="remember"
+              type="checkbox"
+              class="mt-0.5 h-5 w-5 shrink-0 accent-neutral-07"
+            />
             <span>Remember me</span>
           </label>
           <a href="#" class="text-body-6 text-neutral-04 hover:text-neutral-07 font-semibold">
@@ -55,7 +68,10 @@
           </a>
         </div>
 
-        <div v-if="apiError" class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-body-6">
+        <div
+          v-if="apiError"
+          class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-body-6"
+        >
           {{ apiError }}
         </div>
 
@@ -86,6 +102,8 @@ const showPassword = ref(false)
 const isSubmitting = ref(false)
 const apiError = ref(null)
 
+// Session state lives in the auth store; the API service is the only entry
+// point for auth requests (`login`, `getMe`).
 const authStore = useAuthStore()
 const router = useRouter()
 
@@ -94,7 +112,7 @@ const validationSchema = toTypedSchema(
     username: zod.string().min(1, 'Username is required'),
     password: zod.string().min(1, 'Password is required'),
     remember: zod.boolean().optional(),
-  })
+  }),
 )
 
 const { handleSubmit } = useForm({
@@ -106,6 +124,10 @@ const { handleSubmit } = useForm({
   },
 })
 
+// `handleSubmit` is VeeValidate's wrapper factory. The wrapped callback
+// below is the actual form handler bound in the template as `onSubmit`.
+// Binding `handleSubmit` directly would bypass this callback and break
+// the login flow.
 const onSubmit = handleSubmit(async (values) => {
   isSubmitting.value = true
   apiError.value = null
@@ -120,7 +142,10 @@ const onSubmit = handleSubmit(async (values) => {
     const userData = await getMe()
     authStore.setUser(userData)
 
-    router.push({ name: 'Dashboard' })
+    // Route to the public shop page after a successful sign-in.
+    // `replace` keeps sign-in out of the browser history so the back button
+    // does not return the logged-in user to the auth screen.
+    router.replace({ name: 'shop' })
   } catch (error) {
     console.error('Sign in error:', error)
     apiError.value = error.message || 'Invalid username or password'
