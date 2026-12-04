@@ -8,11 +8,11 @@ import './assets/main.css'
 
 const app = createApp(App)
 
-const pinia = createPinia();
+const pinia = createPinia()
 
-pinia.use(piniaPluginPersistedstate);
+pinia.use(piniaPluginPersistedstate)
 
-app.use(pinia);
+app.use(pinia)
 app.use(router)
 
 app.mount('#app')

@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import ProductDetailView from '@/views/ProductDetailView.vue'
+import HomeView from '@/views/HomeView.vue'
+import SignIn from '@/views/SignIn.vue'
+import SignUp from '@/views/SignUp.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -21,24 +24,11 @@ const router = createRouter({
       redirect: '/signin',
     },
     {
-      path: '/dashboard',
-      name: 'Dashboard',
-      component: () => import('@/views/Dashboard.vue'),
-      meta: { requiresAuth: true }
-    }
+      path: '/products/:id',
+      name: 'product-detail',
+      component: ProductDetailView,
+    },
   ],
-})
-
-router.beforeEach((to, from, next) => {
-  const authStore = useAuthStore()
-
-  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    next({ name: 'SignIn' })
-  } else if (to.meta.guest && authStore.isAuthenticated) {
-    next({ name: 'Dashboard' })
-  } else {
-    next()
-  }
 })
 
 export default router
