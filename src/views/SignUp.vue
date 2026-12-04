@@ -159,7 +159,7 @@ const onSubmit = handleSubmit(async (values) => {
 
     alert('Account created successfully! Please sign in with your credentials.')
 
-    router.push({ name: 'SignIn' })
+    router.push({ name: 'sign-in' })
   } catch (error) {
     console.error('Sign up error:', error)
     apiError.value = error.message || 'Registration failed. Please try again.'

@@ -81,7 +81,7 @@ const tokenPreview = computed(() => {
 
 const logout = () => {
   authStore.logout()
-  router.push({ name: 'SignIn' })
+  router.push({ name: 'sign-in' })
 }
 
 // Optionally fetch fresh user data on mount
