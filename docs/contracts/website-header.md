@@ -6,6 +6,7 @@
 - The desktop header presents the brand, primary navigation, and utility icons in one horizontal row.
 - On mobile, the navigation is collapsed behind a hamburger control; search and account controls are hidden while the cart remains visible.
 - The cart control is a `RouterLink` to the named `cart` route (`/cart`) and derives its accessible item count from `useCartStore().totalItems`.
+- The cart image's built-in count badge is cropped out; a separate reactive badge displays `totalItems` (capped visually at `99+`) while the accessible label keeps the exact count.
 - Known limitation: the current implementation uses hard-coded navigation state and plain anchors. Some destinations (`/product`, `/contact`) are not registered routes, and the active Shop state does not follow the current route. Navigation routing is tracked as follow-up work.
 
 ## Task
@@ -23,6 +24,7 @@ Create a semantic, responsive website header with a brand link, primary navigati
 - Keep navigation links hidden while the mobile menu is closed and reveal them when the menu is opened.
 - Keep the hamburger state accessible with `aria-expanded`, `aria-controls`, and a meaningful accessible label.
 - Link the cart control to `/cart` without a full-page reload and keep its accessible count synchronized with the cart store.
+- Display the live item count in a badge independent of the static cart image.
 - Keep desktop navigation visible regardless of the mobile menu state.
 
 ### Must-Not
