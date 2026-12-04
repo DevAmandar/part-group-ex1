@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import ProductDetailView from '@/views/ProductDetailView.vue'
+import HomeView from '@/views/HomeView.vue'
 import SignIn from '@/views/SignIn.vue'
 import SignUp from '@/views/SignUp.vue'
 
@@ -18,6 +20,11 @@ const router = createRouter({
     {
       path: '/',
       redirect: '/signin',
+    },
+    {
+      path: '/products/:id',
+      name: 'product-detail',
+      component: ProductDetailView,
     },
   ],
 })
