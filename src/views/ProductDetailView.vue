@@ -121,8 +121,6 @@ const specs = computed(() => {
 
 <template>
   <div dir="ltr" class="flex min-h-screen flex-col bg-white font-primary text-neutral-07">
-    <Header />
-
     <main class="flex-1 px-6 py-10 sm:px-10 lg:px-20">
       <div class="product-detail">
         <nav v-if="product" class="breadcrumb">

@@ -5,6 +5,7 @@
 - The site header uses the existing Tailwind design tokens for neutral colors and typography.
 - The desktop header presents the brand, primary navigation, and utility icons in one horizontal row.
 - On mobile, the navigation is collapsed behind a hamburger control; search and account controls are hidden while the cart remains visible.
+- The cart control is a `RouterLink` to the named `cart` route (`/cart`) and derives its accessible item count from `useCartStore().totalItems`.
 - Known limitation: the current implementation uses hard-coded navigation state and plain anchors. Some destinations (`/product`, `/contact`) are not registered routes, and the active Shop state does not follow the current route. Navigation routing is tracked as follow-up work.
 
 ## Task
@@ -21,6 +22,7 @@ Create a semantic, responsive website header with a brand link, primary navigati
 - On mobile, show the hamburger beside the logo and the cart on the opposite side; hide search and account icons.
 - Keep navigation links hidden while the mobile menu is closed and reveal them when the menu is opened.
 - Keep the hamburger state accessible with `aria-expanded`, `aria-controls`, and a meaningful accessible label.
+- Link the cart control to `/cart` without a full-page reload and keep its accessible count synchronized with the cart store.
 - Keep desktop navigation visible regardless of the mobile menu state.
 
 ### Must-Not
@@ -48,6 +50,7 @@ Create a semantic, responsive website header with a brand link, primary navigati
 - At mobile widths, the hamburger appears beside the logo, the cart remains visible, and search and account controls are hidden.
 - The mobile navigation is initially collapsed; activating the hamburger reveals the links and updates `aria-expanded`; activating it again collapses them.
 - At desktop widths, all navigation links remain visible whether or not the mobile toggle state is set.
+- The cart link points to `/cart` and its accessible label reports the current total item count.
 
 ## Output File List
 
@@ -61,3 +64,4 @@ Create a semantic, responsive website header with a brand link, primary navigati
 - Relying on visual state alone without updating `aria-expanded`.
 - Applying mobile-only visibility rules to desktop navigation or utility icons.
 - Hard-coding unrelated styling instead of using the established design tokens.
+- Handling cart navigation with a plain button that does not navigate, or hard-coding the cart item count.
