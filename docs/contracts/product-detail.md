@@ -1,84 +1,75 @@
-# CONTRACT.md — ویژگی: صفحه جزئیات محصول (Product Detail)
+# Product Detail Contract
 
-## ۱. Context — تصمیم‌های نهایی‌شده (مرتبط با این feature)
+## Context
 
-- پروژه با Vue 3 (Composition API, `<script setup>`)، Vite، Tailwind CSS، Vue Router 4 و Pinia ساخته می‌شود.
-- آیکون‌ها فقط از `lucide-vue-next` استفاده می‌شوند (برخلاف SVG دست‌ساز).
-- استایل‌ها با Tailwind و توکن‌های رنگ در `src/assets/main.css`.
-- نمونه داده‌ی محصول بر اساس estructura `dummyjson` است.
-- روت صفحه جزئیات محصول در **`/products/:id`** (슬러گ/مجرد) تعریف می‌شود و detailed data از همان instance مشترک اکسیوس (`src/services/api.js`) fetch می‌شود.
-- نقطه پایگاه API: `products/:id` (در `src/services/api.js` با `baseURL: 'https://dummyjson.com'`).
+- The route is `/products/:id`, named `product-detail`, and is nested under `DefaultLayout`.
+- The route requires authentication; guests are sent to sign-in and returned to the requested product after successful login. See `auth.md` for the guard contract.
+- Product data is loaded from DummyJSON through the shared Axios instance in `src/services/api.js`.
+- Project pricing decision (not a DummyJSON API guarantee): treat `price` as the original/base price and `discountPercentage` as the discount percentage. The intended current/sale price is `price * (1 - discountPercentage / 100)`.
+- **Known implementation gap:** `ProductDetailView.vue` currently displays `product.price` as the current price and derives a higher original price by dividing by the discount factor. `cart.store.js` also stores `product.price` as the cart unit price. Do not treat this current behavior as the product-price contract; reconcile implementation before relying on sale pricing in checkout/cart totals.
+- The cart store contract is in `cart-store.md`.
 
-## ۲. Task — چه چیزی ساخته شد (What only)
+## Task
 
-- صفحه جزئیات محصول (`ProductDetailView.vue`) با دو ستون (تصویر اصلی چپ و مشخصات راست).
-- breadcrumb در بالای صفحه که مسیر محصول از `home` شروع می‌شود.
-- نمایش تصویر اصلی با نسبت استاندارد ۱:۱، دکمه‌های قبل/بعد با آیکون arrow-left/right.
-- badge "New" اگر `meta.createdAt` کمتر از یک هفته باشد، و badge تخفیف با بکگراند سبز اگر `discountPercentage` وجود داشته باشد.
-- لیست تصاویر کوچک در پایین عکس اصلی با قابلیت تغییر تصویر اصلی در صورت کلیک و نشان دادن عکس فعال.
-- سمت راست: تعداد ستاره‌ای، تعداد reviews (x Reviews)، تیتر محصول بولد، توضیحات با فونت کوچک/رنگ کم‌اهمیت، قیمت فعلی بولد و قیمت قبلی با خط‌کشیده.
-- خط divider کمرنگ، زمان باقی‌مانده تخفیف (شروع از ۲ روز ۱۲ ساعت ۴۵ دقیقه ۵ ثانیه) به‌صورت **تایمر واقعی** که هر ثانیه کم می‌شود و برچسب‌های days/hours/minutes/seconds **زیر باکس‌ها** قرار دارند، خط divider، ابعاد محصول (measurements) با فرمت mixed fraction، انتخاب رنگ با ۴ کتابه رنگ و تغییر نام رنگ، ردیف quantidade + wishlist outline، دکمه Add to Cart، خط divider، جدول مشخصات (SKU, CATEGORY, ...).
-- سه تب: Additional info, Questions, Reviews که هرکدام محتوای مربوط به خودشان را نمایش می‌دهد.
-- هدر و فوتر از پروژه استفاده می‌شوند.
-- منطق تایمر در composable (`useCountdown`) و بخش‌های مستقل (گالری، شمارش معکوس، تب‌ها) در component جداگانه قرار گرفته‌اند.
-- هر فایل یک component/view/table-free ساختار.
+- Load a product using the route id and render its product detail view.
+- Render product gallery, product information and purchase controls, countdown, specifications, and detail tabs.
+- Add the selected product, quantity, and color to the shared cart store.
 
-## ۳. Must / Must-Not — قوانین خاص این feature (فراتر از AGENT.md)
+## Must / Must-Not
 
-- Must: `<script setup>` و Composition API فقط.
-- Must: آیکون‌ها فقط از `lucide-vue-next`.
-- Must: axios مستقیم در کامپوننت استفاده نشود؛ از `src/services/api.js` استفاده شود.
-- Must: هر `v-for` باید `:key` یکتا داشته باشد.
-- Must: استایل‌ها با Tailwind؛ `<style scoped>` فقط وقتی Tailwind کافی نباشد.
-- Must-Not: TypeScript / `.ts` / `lang="ts"`.
-- Must-Not: `console.log` (فقط `console.warn`/`console.error` در خطاهای واقعی).
-- Must-Not: فایل‌های غیرمرتبط با تسک را تغییر نمی‌دهد.
+### Must
 
-## ۴. Inputs — فایل‌های مرتبط + TL;DR
+- Read the product id from `route.params.id`; do not hard-code an id.
+- Load data through `src/services/api.js`, not a second Axios client or direct `fetch`.
+- Keep loading and request-error states visible.
+- Use `ProductGallery`, `ProductCountdown`, and `ProductTabs` for their respective UI areas.
+- Use the cart store for cart mutations; the view passes product, quantity, and selected color to `addItem`.
+- Keep the price semantics consistent with Context and `cart-store.md` when the known pricing gap is resolved.
 
-- `src/views/ProductDetailView.vue` — view اصلی صفحه جزئیات محصول (سبک‌شده با استفاده از کامپوننت‌ها).
-- `src/components/product/ProductGallery.vue` — گالری تصویر اصلی + بج‌ها + فلش‌ها + تصاویر کوچک.
-- `src/components/product/ProductCountdown.vue` — باکس‌های شمارش معکوس با برچسب زیر باکس.
-- `src/components/product/ProductTabs.vue` — تب‌های Additional info / Questions / Reviews.
-- `src/composables/product/useCountdown.js` — منطق تایمر واقعی با پاک‌سازی در unmount.
-- `src/router/index.js` — روت `/products/:id`.
-- `src/services/api.js` — instance مشترک اکسیوس (baseURL dummyjson).
-- `src/components/Header.vue`، `src/components/Footer.vue`، `src/components/NavLink.vue` — کامپوننت‌های reused.
-- `src/assets/main.css` — توکن‌های رنگ و فونت.
+### Must-Not
 
-## ۵. Acceptance Criteria — قابل تست
+- Do not calculate a higher pre-discount price using `price / (1 - discountPercentage / 100)` when the project pricing contract treats `price` as the original/base price.
+- Do not duplicate cart state or cart mutation logic in the view.
+- Do not claim wishlist, color-collapse, or question-submission behavior is implemented; the current handlers/content are placeholders.
+- Do not treat the displayed countdown duration as an API-backed promotion expiry; its duration is currently a fixed client-side constant.
 
-- `npm run build` موفقیت‌آمیز بدون خطا باشد.
-- روت `/products/1` صفحه جزئیات محصول را نشان می‌دهد و محصول از `/products/1` دریافت می‌شود.
-- تصویر اصلی نسبت ۱:۱ دارد.
-- اگر `meta.createdAt` کمتر از یک هفته باشد، badge "New" نمایش داده می‌شود.
-- اگر `discountPercentage` بزرگتر از صفر باشد، badge تخفیف سبز نمایش داده می‌شود.
-- کلیک روی هر تصویر کوچک، تصویر اصلی را تغییر می‌دهد و کلاس فعال روی تصویر کوچک اعمال می‌شود.
-- قیمت فعلی بولد است و قیمت قبلی خط‌کشیده است.
-- سه تب Additional info / Questions / Reviews محتوای مربوط به خودشان را نمایش می‌دهند.
-- هیچ `console.log` و هیچ `.ts` فایل جدید وجود ندارد.
+## Inputs
 
-## ۶. Output File List — فایل‌های تغییرکرده
+| File                                          | TL;DR                                                                   |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| `src/views/ProductDetailView.vue`             | Fetches product by route id; renders product data and calls cart store. |
+| `src/components/product/ProductGallery.vue`   | Main image, thumbnail selection, previous/next controls, and badges.    |
+| `src/components/product/ProductCountdown.vue` | Renders countdown values from the countdown composable.                 |
+| `src/composables/product/useCountdown.js`     | Client-side countdown timer logic and cleanup.                          |
+| `src/components/product/ProductTabs.vue`      | Additional info, static questions placeholder, and API review list.     |
+| `src/stores/cart.store.js`                    | Persists cart items and calculates cart totals.                         |
+| `src/services/api.js`                         | Shared API client for `/products/:id`.                                  |
+| `src/router/index.js`                         | Authenticated product-detail route under `DefaultLayout`.               |
 
-- `src/views/ProductDetailView.vue` — بازنویسی کامل با fetch از api و روت slug؛ انتقال بخش‌ها به کامپوننت.
-- `src/components/product/ProductGallery.vue` — جدید.
-- `src/components/product/ProductCountdown.vue` — جدید (تایمر واقعی، برچسب زیر باکس).
-- `src/components/product/ProductTabs.vue` — جدید.
-- `src/composables/product/useCountdown.js` — جدید.
-- `src/router/index.js` — مسیر `/products/:id`.
-- `src/components/Header.vue` — جدید (هدر با logo، cart، wishlist).
-- `src/components/Footer.vue` — جدید (فوتر با لینک‌های سایت و شبکه‌های اجتماعی).
-- `src/components/NavLink.vue` — جدید (wrapper RouterLink).
-- `src/views/HomeView.vue` — جدید (صفحه اصلی ساده).
-- `src/App.vue` — به‌روزرسانی با Header / Footer / RouterView.
-- `src/main.js` — import صحیح `piniaPluginPersistedstate`.
-- `docs/contracts/product-detail.md` — این فایل.
+## Acceptance Criteria
 
-## ۷. Anti-Patterns — اشتباهات رایج این feature
+- `/products/:id` loads the product matching the route id and is inaccessible to guests until sign-in.
+- After a guest signs in, the originally requested product detail URL is restored.
+- The page exposes loading and API error states.
+- Gallery controls change the main image; discount and new badges follow the current component conditions.
+- Product information, measurements, specifications, countdown, and tabs render from their documented data or explicit placeholder behavior.
+- Add to Cart sends the product, selected quantity, and selected color to the cart store.
+- Current/sale and original prices follow the agreed project pricing semantics once the known implementation gap is resolved.
+- The production build succeeds.
 
-- import مستقیم axios در کامپوننت/view (باید از services/api.js استفاده شود).
-- استفاده از Options API یا `setup()` دستی.
-- استفاده از SVG دکمه‌های ArrowLeft/ArrowRight به جای `lucide-vue-next`.
-- hardcode کردن product id به جای خواندن از `route.params.id`.
-- حذف `:key` از لیست‌های `v-for`.
-- اضافه کردن dependency جدید غیرضروری.
+## Output File List
+
+- `src/views/ProductDetailView.vue` — product detail route view and cart integration.
+- `src/components/product/ProductGallery.vue` — product image gallery.
+- `src/components/product/ProductCountdown.vue` — countdown display.
+- `src/components/product/ProductTabs.vue` — product information and review tabs.
+- `src/composables/product/useCountdown.js` — countdown timer logic.
+- `docs/contracts/product-detail.md` — this contract.
+
+## Anti-Patterns
+
+- Hard-coding product ids instead of reading `route.params.id`.
+- Duplicating HTTP clients or bypassing the shared API service.
+- Assuming `price` is the sale price or inventing a different price interpretation than the project contracts `shop-page.md` and `cart-store.md`.
+- Describing static placeholders as functional backend features.
+- Keeping the cart total price semantics different from the price shown as payable on the product page.

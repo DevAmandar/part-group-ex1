@@ -4,7 +4,8 @@
 
 - The Shop Page displays products from the existing DummyJSON products API.
 - `src/services/api.js` provides the Axios instance with `https://dummyjson.com` as its base URL.
-- Product rating and discount values come from the API; sale price is calculated as `price * (1 - discountPercentage / 100)`.
+- Product rating and discount values come from the API. Under this project's pricing contract, `price` is the original/base price and the sale price is `price * (1 - discountPercentage / 100)`.
+- The Product Detail and Cart contracts document a known implementation gap for this pricing rule; this contract defines the intended Shop behavior.
 - Products are loaded in pages of nine; the "Show more" button appends the next page instead of replacing the list.
 - Each product detail route is `/products/:id` (route name `product-detail`) and requires authentication.
 
@@ -27,7 +28,7 @@ Build the Shop Page with a hero section, category and price filters, product lay
 
 ### Must-Not
 
-- Do not treat `price` as already discounted; it is the original price.
+- Do not treat `price` as already discounted; under this project's pricing contract it is the original/base price.
 - Do not show a sale badge or strike-through price for products without a discount.
 - Do not add mock product records to the live product list.
 - Do not replace already loaded products with the next page when "Show more" is activated.

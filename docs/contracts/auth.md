@@ -4,9 +4,11 @@
 
 - Authentication state is held in the Pinia setup store `src/stores/auth.js` and persisted with `pinia-plugin-persistedstate` (`persist: true`, localStorage in this setup).
 - `isAuthenticated` currently means that an access token exists; it does not validate expiry with the API.
+- `logout()` clears the user and both tokens from the store. A refresh-token service exists, but automatic token refresh is not implemented.
 - The shared Axios instance adds the access token as `Authorization: Bearer ...` when present.
 - Shop and product-detail routes require authentication. Sign-in and sign-up are guest-only.
 - The project intentionally keeps token persistence in localStorage; switching to an HttpOnly-cookie session is out of scope.
+- The route/layout/access matrix is documented in `app-shell.md`.
 
 ## Task
 

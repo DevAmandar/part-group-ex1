@@ -4,8 +4,17 @@
 
 - `src/App.vue` renders the matched route through the root `RouterView`.
 - `DefaultLayout.vue` owns the shared `Header` / `Footer` shell for shop and product-detail pages; page views render in its nested `RouterView`.
-- Sign-in and sign-up currently render without a shared layout. An `AuthLayout` is not implemented yet.
+- Sign-in and sign-up render as standalone pages; a separate `AuthLayout` is intentionally outside the current scope.
 - Route access rules are defined by `src/router/index.js`; authentication behavior is detailed in `auth.md`.
+- Product cards link to the named `product-detail` route with the product id; this route is protected by the auth guard.
+
+| Path            | Route name       | Layout          | Access                                             |
+| --------------- | ---------------- | --------------- | -------------------------------------------------- |
+| `/`             | —                | —               | Redirects to `/shop`, then the auth guard applies. |
+| `/signin`       | `sign-in`        | None            | `guestOnly`                                        |
+| `/signup`       | `sign-up`        | None            | `guestOnly`                                        |
+| `/shop`         | `shop`           | `DefaultLayout` | `requiresAuth`                                     |
+| `/products/:id` | `product-detail` | `DefaultLayout` | `requiresAuth`                                     |
 
 ## Task
 
@@ -26,7 +35,6 @@
 
 - Do not add `Header` or `Footer` separately to individual page views.
 - Do not put page-specific fetching or business logic in `DefaultLayout`.
-- Do not assume `AuthLayout` exists until it is implemented and registered.
 
 ## Inputs
 
@@ -47,6 +55,7 @@
 - `/` resolves to `/shop`; the auth guard then allows authenticated users through and sends guests to sign-in.
 - `/shop` renders `ShopPage` between the shared Header and Footer.
 - `/products/:id` renders `ProductDetailView` between the shared Header and Footer.
+- Activating a Shop product card navigates to `/products/<id>`; guests are redirected to sign-in and returned to that product after login.
 - `/signin` and `/signup` render without `DefaultLayout`.
 - `npm run build` completes successfully.
 
@@ -61,4 +70,4 @@
 - Rendering a second Header/Footer from a child page.
 - Adding page data fetching to the layout.
 - Treating the root `RouterView` in `App.vue` as the child outlet for nested pages; nested content belongs in `DefaultLayout`'s `RouterView`.
-- Documenting `AuthLayout` as implemented when there is no such file or route nesting yet.
+- Adding a separate auth layout without a new product requirement.
