@@ -5,6 +5,8 @@ import { Star, ChevronDown, Heart, Minus, Plus, ShoppingCart } from 'lucide-vue-
 
 import api from '@/services/api'
 import { useCartStore } from '@/stores/cart.store'
+import Header from '@/components/Header.vue'
+import Footer from '@/components/Footer.vue'
 import ProductGallery from '@/components/product/ProductGallery.vue'
 import ProductCountdown from '@/components/product/ProductCountdown.vue'
 import ProductTabs from '@/components/product/ProductTabs.vue'
@@ -118,124 +120,132 @@ const specs = computed(() => {
 </script>
 
 <template>
-  <div class="product-detail">
-    <nav v-if="product" class="breadcrumb">
-      <RouterLink to="/" class="breadcrumb-link">Home</RouterLink>
-      <span class="breadcrumb-sep">/</span>
-      <span class="breadcrumb-link">Products</span>
-      <span class="breadcrumb-sep">/</span>
-      <span class="breadcrumb-current">{{ product.title }}</span>
-    </nav>
+  <div dir="ltr" class="flex min-h-screen flex-col bg-white font-primary text-neutral-07">
+    <Header />
 
-    <p v-if="isLoading" class="state-message">Loading product...</p>
+    <main class="flex-1 px-6 py-10 sm:px-10 lg:px-20">
+      <div class="product-detail">
+        <nav v-if="product" class="breadcrumb">
+          <RouterLink to="/" class="breadcrumb-link">Home</RouterLink>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-link">Products</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current">{{ product.title }}</span>
+        </nav>
 
-    <p v-else-if="error" class="state-message state-error">{{ error }}</p>
+        <p v-if="isLoading" class="state-message">Loading product...</p>
 
-    <div v-if="product" class="two-column">
-      <ProductGallery
-        :images="product.images"
-        :title="product.title"
-        :is-new="isNew"
-        :discount-percentage="product.discountPercentage"
-      />
+        <p v-else-if="error" class="state-message state-error">{{ error }}</p>
 
-      <div class="right-column">
-        <div class="rating-section">
-          <div class="stars">
-            <Star
-              v-for="i in 5"
-              :key="i"
-              class="star"
-              :class="{ 'star-filled': i <= Math.round(product.rating) }"
-            />
-          </div>
-          <span class="rating-value">{{ product.rating.toFixed(2) }}</span>
-          <span class="reviews-count">{{ totalReviews }} Reviews</span>
-        </div>
+        <div v-if="product" class="two-column">
+          <ProductGallery
+            :images="product.images"
+            :title="product.title"
+            :is-new="isNew"
+            :discount-percentage="product.discountPercentage"
+          />
 
-        <h1 class="product-title">{{ product.title }}</h1>
+          <div class="right-column">
+            <div class="rating-section">
+              <div class="stars">
+                <Star
+                  v-for="i in 5"
+                  :key="i"
+                  class="star"
+                  :class="{ 'star-filled': i <= Math.round(product.rating) }"
+                />
+              </div>
+              <span class="rating-value">{{ product.rating.toFixed(2) }}</span>
+              <span class="reviews-count">{{ totalReviews }} Reviews</span>
+            </div>
 
-        <p class="product-description">{{ product.description }}</p>
+            <h1 class="product-title">{{ product.title }}</h1>
 
-        <div class="price-section">
-          <span class="price-now">{{ formattedPrice }}</span>
-          <span class="price-before">${{ originalPrice }}</span>
-        </div>
+            <p class="product-description">{{ product.description }}</p>
 
-        <hr class="divider" />
+            <div class="price-section">
+              <span class="price-now">{{ formattedPrice }}</span>
+              <span class="price-before">${{ originalPrice }}</span>
+            </div>
 
-        <div class="section">
-          <h3 class="section-title">Discount ends in</h3>
-          <ProductCountdown :duration-ms="DISCOUNT_DURATION_MS" />
-        </div>
+            <hr class="divider" />
 
-        <hr class="divider" />
+            <div class="section">
+              <h3 class="section-title">Discount ends in</h3>
+              <ProductCountdown :duration-ms="DISCOUNT_DURATION_MS" />
+            </div>
 
-        <div class="section">
-          <h3 class="section-title">Measurements</h3>
-          <p class="measurement-value">{{ measurements }}</p>
-        </div>
+            <hr class="divider" />
 
-        <hr class="divider" />
+            <div class="section">
+              <h3 class="section-title">Measurements</h3>
+              <p class="measurement-value">{{ measurements }}</p>
+            </div>
 
-        <div class="section">
-          <div class="color-header">
-            <h3 class="section-title">Choose color</h3>
-            <button class="color-toggle" aria-label="Toggle colors">
-              <ChevronDown class="w-5 h-5" />
+            <hr class="divider" />
+
+            <div class="section">
+              <div class="color-header">
+                <h3 class="section-title">Choose color</h3>
+                <button class="color-toggle" aria-label="Toggle colors">
+                  <ChevronDown class="w-5 h-5" />
+                </button>
+              </div>
+              <p class="color-name">{{ selectedColor }}</p>
+              <div class="color-options">
+                <button
+                  v-for="color in colorOptions"
+                  :key="color.name"
+                  class="color-swatch"
+                  :class="{ 'color-swatch-active': color.name === selectedColor }"
+                  :style="{
+                    backgroundImage: `url(${product.images[0]})`,
+                    backgroundPosition: color.position,
+                  }"
+                  :aria-label="color.name"
+                  @click="selectedColor = color.name"
+                />
+              </div>
+            </div>
+
+            <div class="cart-controls">
+              <div class="quantity">
+                <button class="qty-btn" aria-label="Decrease quantity" @click="decreaseQuantity">
+                  <Minus class="w-4 h-4" />
+                </button>
+                <span class="qty-value">{{ quantity }}</span>
+                <button class="qty-btn" aria-label="Increase quantity" @click="increaseQuantity">
+                  <Plus class="w-4 h-4" />
+                </button>
+              </div>
+              <button class="wishlist-btn" @click="toggleWishlist">
+                <Heart class="w-5 h-5" />
+                <span>wishlist</span>
+              </button>
+            </div>
+
+            <button class="add-to-cart" @click="addToCart">
+              <ShoppingCart class="w-5 h-5" />
+              <span v-if="cartQuantity > 0">In cart: {{ cartQuantity }}</span>
+              <span v-else>Add to Cart</span>
             </button>
-          </div>
-          <p class="color-name">{{ selectedColor }}</p>
-          <div class="color-options">
-            <button
-              v-for="color in colorOptions"
-              :key="color.name"
-              class="color-swatch"
-              :class="{ 'color-swatch-active': color.name === selectedColor }"
-              :style="{
-                backgroundImage: `url(${product.images[0]})`,
-                backgroundPosition: color.position,
-              }"
-              :aria-label="color.name"
-              @click="selectedColor = color.name"
-            />
+
+            <hr class="divider" />
+
+            <div class="specs">
+              <div v-for="spec in specs" :key="spec.label" class="spec-row">
+                <span class="spec-label">{{ spec.label }}</span>
+                <span class="spec-value">{{ spec.value }}</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="cart-controls">
-          <div class="quantity">
-            <button class="qty-btn" aria-label="Decrease quantity" @click="decreaseQuantity">
-              <Minus class="w-4 h-4" />
-            </button>
-            <span class="qty-value">{{ quantity }}</span>
-            <button class="qty-btn" aria-label="Increase quantity" @click="increaseQuantity">
-              <Plus class="w-4 h-4" />
-            </button>
-          </div>
-          <button class="wishlist-btn" @click="toggleWishlist">
-            <Heart class="w-5 h-5" />
-            <span>wishlist</span>
-          </button>
-        </div>
-
-        <button class="add-to-cart" @click="addToCart">
-          <ShoppingCart class="w-5 h-5" />
-          <span v-if="cartQuantity > 0">In cart: {{ cartQuantity }}</span>
-          <span v-else>Add to Cart</span>
-        </button>
-
-        <hr class="divider" />
-
-        <div class="specs">
-          <div v-for="spec in specs" :key="spec.label" class="spec-row">
-            <span class="spec-label">{{ spec.label }}</span>
-            <span class="spec-value">{{ spec.value }}</span>
-          </div>
-        </div>
+        <ProductTabs v-if="product" :product="product" />
       </div>
-    </div>
+    </main>
 
-    <ProductTabs v-if="product" :product="product" />
+    <Footer />
   </div>
 </template>
 
