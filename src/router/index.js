@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 import ProductDetailView from '@/views/ProductDetailView.vue'
 import HomeView from '@/views/HomeView.vue'
@@ -15,13 +16,13 @@ const router = createRouter({
       path: '/signin',
       name: 'sign-in',
       component: () => import('@/views/SignIn.vue'),
-      meta: { guest: true },
+      meta: { guestOnly: true },
     },
     {
       path: '/signup',
       name: 'sign-up',
       component: () => import('@/views/SignUp.vue'),
-      meta: { guest: true },
+      meta: { guestOnly: true },
     },
     // Public shop route. The layout provides Header/Footer around the page;
     // ShopPage owns product fetching, filtering, and product cards.
@@ -33,6 +34,7 @@ const router = createRouter({
           path: '',
           name: 'shop',
           component: ShopPage,
+          meta: { requiresAuth: true },
         },
       ],
     },
@@ -43,10 +45,35 @@ const router = createRouter({
     },
     {
       path: '/products/:id',
-      name: 'product-detail',
-      component: ProductDetailView,
+      component: DefaultLayout,
+      children: [
+        {
+          path: '',
+          name: 'product-detail',
+          component: ProductDetailView,
+          meta: { requiresAuth: true },
+        },
+      ],
     },
   ],
+})
+
+// Route access is derived from persisted Pinia auth state. Guest-only pages
+// redirect authenticated users to shop; protected pages retain their target
+// URL so sign-in can send the user back after successful authentication.
+router.beforeEach((to) => {
+  const authStore = useAuthStore()
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return {
+      name: 'sign-in',
+      query: { redirect: to.fullPath },
+    }
+  }
+
+  if (to.meta.guestOnly && authStore.isAuthenticated) {
+    return { name: 'shop' }
+  }
 })
 
 export default router

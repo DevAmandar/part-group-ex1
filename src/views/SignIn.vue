@@ -95,7 +95,7 @@ import * as zod from 'zod'
 import { toTypedSchema } from '@vee-validate/zod'
 import { EyeIcon, EyeOffIcon } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { login, getMe } from '@/services/api'
 
 const showPassword = ref(false)
@@ -105,6 +105,7 @@ const apiError = ref(null)
 // Session state lives in the auth store; the API service is the only entry
 // point for auth requests (`login`, `getMe`).
 const authStore = useAuthStore()
+const route = useRoute()
 const router = useRouter()
 
 const validationSchema = toTypedSchema(
@@ -142,10 +143,16 @@ const onSubmit = handleSubmit(async (values) => {
     const userData = await getMe()
     authStore.setUser(userData)
 
-    // Route to the public shop page after a successful sign-in.
-    // `replace` keeps sign-in out of the browser history so the back button
-    // does not return the logged-in user to the auth screen.
-    router.replace({ name: 'shop' })
+    // Return to the originally requested protected URL when present. Only
+    // accept a same-app absolute path; ignore external or malformed redirects.
+    const redirect = route.query.redirect
+    const redirectTarget =
+      typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
+        ? redirect
+        : { name: 'shop' }
+
+    // Replace sign-in in browser history so Back does not return to the auth page.
+    router.replace(redirectTarget)
   } catch (error) {
     console.error('Sign in error:', error)
     apiError.value = error.message || 'Invalid username or password'
