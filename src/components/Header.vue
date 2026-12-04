@@ -1,4 +1,5 @@
 <script setup>
+
 import { ref } from 'vue'
 import searchIcon from '@/assets/icons/search 02.svg'
 import accountIcon from '@/assets/icons/user-circle.svg'
