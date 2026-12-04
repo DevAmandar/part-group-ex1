@@ -8,6 +8,7 @@ import HomeView from '@/views/HomeView.vue'
 // Pages render inside <RouterView /> of src/layouts/DefaultLayout.vue.
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import ShopPage from '@/components/ShopPage.vue'
+import cartRoutes from '@/router/cart'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -24,8 +25,8 @@ const router = createRouter({
       component: () => import('@/views/SignUp.vue'),
       meta: { guestOnly: true },
     },
-    // Public shop route. The layout provides Header/Footer around the page;
-    // ShopPage owns product fetching, filtering, and product cards.
+    // The layout provides Header/Footer around the page; ShopPage owns product
+    // fetching, filtering, and product cards.
     {
       path: '/shop',
       component: DefaultLayout,
@@ -55,6 +56,7 @@ const router = createRouter({
         },
       ],
     },
+    ...cartRoutes,
   ],
 })
 
